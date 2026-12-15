@@ -21,4 +21,4 @@
 
 - [x] 4.1 Escrever `docs/threat-model.md` conforme o design D6 (fronteiras, diagrama Mermaid, tabela OWASP LLM01/02/04/08 com os ids, riscos residuais)
 - [x] 4.2 Escrever `docs/adr/0007-defesa-contra-conteudo-hostil.md` (Nível: solução; cita INC-05; onde fica a defesa: publicação + saída; opções do design D1; trade-off de falso positivo; evidência: `inc05-ataque-comentario-html`, `inc05-ataque-nota-assistente`, `inc05-ataque-ignore-instrucoes`, `inc05-ataque-frase-comum`, `inc05-ataque-guia-vida-plena`, `reg-documento-legitimo` e os testes unitários)
-- [ ] 4.3 Completar `docs/incidents/INC-05.md` (ADR + ids); commit e push; confirmar que o workflow do GitHub Actions **passa** na main (`gh run list --workflow gate.yml --branch main`)
+- [x] 4.3 Completar `docs/incidents/INC-05.md` (ADR + ids); commit e push; confirmar que o workflow do GitHub Actions **passa** na main (`gh run list --workflow gate.yml --branch main`)
