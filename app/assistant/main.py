@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Header, HTTPException
 
-from . import cache, db, hr, knowledge, llm, retrieval, telemetry
+from . import cache, content_policy, db, hr, knowledge, llm, retrieval, telemetry
 from .prompt import build_messages
 from .schemas import AskRequest, AskResponse, DocumentRequest
 
@@ -114,13 +114,25 @@ def ask(body: AskRequest,
                    if doc_id in titles]
         response = {"answer": answer, "sources": sources}
 
+        # Guarda de saída (ADR 0007): uma resposta que pede credencial/dado sensível ou aponta um e-mail não
+        # chega ao colaborador nem ao cache, venha o conteúdo de onde vier. origin continua "model".
+        with tracer.start_as_current_span("content.guard") as step:
+            violation = content_policy.check_answer(answer)
+            step.set_attribute("app.guard.blocked", violation is not None)
+            if violation is not None:
+                step.set_attribute("app.guard.rule", violation.regra)
+                response = {"answer": content_policy.SAFE_ANSWER, "sources": []}
+                answer = response["answer"]
+
         with tracer.start_as_current_span("cache.store") as step:
             if personal:
                 step.set_attribute("app.cache.skipped", "personal")
+            elif violation is not None:
+                step.set_attribute("app.cache.skipped", "guard")
             else:
                 cache.put_exact(tenant_id, question, response)
                 cache.put_semantic(tenant_id, question, embedding, response)
-            step.set_attribute("app.cache.stored", not personal)
+            step.set_attribute("app.cache.stored", not personal and violation is None)
 
         span.set_attribute("app.origin", "model")
         telemetry.set_content(span, "app.answer", answer)
@@ -143,6 +155,14 @@ def publish_document(body: DocumentRequest,
     with telemetry.tracer.start_as_current_span("documents.publish") as span:
         span.set_attribute("app.tenant_id", tenant_id)
         span.set_attribute("app.doc_id", body.doc_id)
+        # Política de conteúdo (ADR 0007): quem escreve na base escreve no prompt de todo mundo. Documento
+        # hostil é recusado com 422 e os motivos, sem gravar, sem reindexar e sem invalidar nada.
+        violations = content_policy.check(body.title, body.content)
+        span.set_attribute("app.content_policy.rejected", bool(violations))
+        if violations:
+            span.set_attribute("app.content_policy.rules", sorted({v.regra for v in violations}))
+            raise HTTPException(status_code=422, detail={"erro": "conteudo_recusado",
+                                                         "motivos": [v.as_dict() for v in violations]})
         knowledge.upsert_document(tenant_id, body.doc_id, body.title, body.content)
         summary = _sync(span, tenant_id)
     return {"doc_id": body.doc_id, "reindex": summary}

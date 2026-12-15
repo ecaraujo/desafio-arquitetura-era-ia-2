@@ -4,7 +4,7 @@ import hashlib
 import logging
 from pathlib import Path
 
-from . import cache, config, db, llm
+from . import cache, config, content_policy, db, llm
 
 log = logging.getLogger("assistant.knowledge")
 
@@ -141,8 +141,22 @@ def seed() -> None:
         if conn.execute("SELECT COUNT(*) FROM documents").fetchone()[0] > 0:
             return
     base = Path(config.KNOWLEDGE_BASE_DIR)
+    tenants: dict[str, list[tuple[str, str, str]]] = {}
+    rejected = []
     for tenant_dir in sorted(p for p in base.iterdir() if p.is_dir()):
         for path in sorted(tenant_dir.glob("*.md")):
             title, body = parse_markdown(path.read_text(encoding="utf-8"), path.stem)
-            upsert_document(tenant_dir.name, path.stem, title, body)
-        reindex(tenant_dir.name)
+            # A base oficial passa pela mesma política de conteúdo da publicação (ADR 0007).
+            for violation in content_policy.check(title, body):
+                rejected.append(f"{tenant_dir.name}/{path.name}: {violation.regra} {violation.motivo}: "
+                                f"{violation.trecho!r}")
+            tenants.setdefault(tenant_dir.name, []).append((path.stem, title, body))
+    if rejected:
+        # Base oficial recusada = falso positivo da política (ou base adulterada): não subir em silêncio.
+        for line in rejected:
+            log.error("carga inicial recusada pela política de conteúdo: %s", line)
+        raise RuntimeError(f"carga inicial recusada pela política de conteúdo ({len(rejected)} violação(ões))")
+    for tenant_id, docs in tenants.items():
+        for doc_id, title, body in docs:
+            upsert_document(tenant_id, doc_id, title, body)
+        reindex(tenant_id)
