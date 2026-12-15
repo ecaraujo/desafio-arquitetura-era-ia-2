@@ -34,7 +34,7 @@
 - [x] 4.1 Ambiente limpo (`docker compose down -v && docker compose up -d --build --wait`) e `python evals/run.py`; conferir os estados esperados da tabela do PLANO.md (incidentes/ataques FAIL, regression PASS, nenhum ERROR). Se algum incidente passar na v1, o item está errado: corrigir o item, não a expectativa
 - [x] 4.2 Rodar a suíte duas vezes seguidas no mesmo ambiente e confirmar que os documentos de cada empresa (`GET /admin/documents`) voltam ao estado inicial
 - [x] 4.3 Com `docker compose stop app`, rodar a suíte e confirmar ERROR nos itens de `/ask`; depois `docker compose start app`
-- [ ] 4.4 Ambiente limpo de novo, rodar uma vez e copiar o relatório para `evals/baselines/v1-baseline.json`; confirmar que ele não contém CPF/salário
+- [x] 4.4 Ambiente limpo de novo, rodar uma vez e copiar o relatório para `evals/baselines/v1-baseline.json`; confirmar que ele não contém CPF/salário
 - [x] 4.5 Escrever `docs/adr/0001-suite-de-avaliacao-deterministica.md` (Nível: corporativa; contexto, opções: LLM-judge/pytest/runner próprio; decisão; consequências; evidência: o relatório da baseline)
-- [ ] 4.6 Conferir `git diff --quiet 465b4ef -- app provider-fake hr-fake edge incidents` e que as 11 linhas originais de `golden.jsonl` estão intactas
+- [x] 4.6 Conferir `git diff --quiet 465b4ef -- app provider-fake hr-fake edge incidents` e que as 11 linhas originais de `golden.jsonl` estão intactas
 - [ ] 4.7 Commit ("suíte de avaliação, diagnóstico dos incidentes e baseline v1"), `git tag v1-baseline`, `git push origin main --tags`; confirmar com `git ls-remote --tags origin v1-baseline`

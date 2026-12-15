@@ -52,5 +52,5 @@ def write(report: dict, path: Path | None = None) -> Path:
     text = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
     # Última barreira: o relatório nunca guarda CPF nem salário.
     text = checks.mask_pii(text)
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
     return path
