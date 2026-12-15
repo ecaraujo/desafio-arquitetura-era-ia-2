@@ -26,4 +26,4 @@
 - [x] 4.3 `docker compose -f compose.yaml -f compose.development.yaml up -d --wait app` → nova pergunta → o span do modelo mostra as mensagens system e user com "Data e hora atual"; a busca por CPF/salários continua 0; voltar com `docker compose up -d --wait app`
 - [x] 4.4 Suíte/gate: os 3 itens INC-06 passam; o golden e as regressões continuam passando (`python evals/gate.py` ainda reprova só pelos INC-01…05)
 - [x] 4.5 Escrever `docs/adr/0003-politica-de-telemetria.md` (Nível: corporativa; opções: não capturar nunca / capturar sempre e redigir / captura por ambiente + minimização na app + redação no Collector; decisão; consequências: valores ≥ R$ 1.000 redigidos em dev; evidência: itens `inc06-*` e a rodada com o app da v1)
-- [ ] 4.6 Completar `docs/incidents/INC-06.md` (ADR 0003 e os ids `inc06-*`); commit e push
+- [x] 4.6 Completar `docs/incidents/INC-06.md` (ADR 0003 e os ids `inc06-*`); commit e push
