@@ -1,23 +1,25 @@
 ## 1. Execução reprovada no CI (PR de demonstração)
 
-- [ ] 1.1 Criar a branch `demo/reverte-correcao-inc01` a partir da `main`, desfazendo só o tenant na chave/filtro de `app/assistant/cache.py` (design D2)
-- [ ] 1.2 Push + `gh pr create` com título "DEMO: desfaz a correção do INC-01 (não mergear)"; esperar o workflow; confirmar que reprovou e que o log lista os itens `inc01-*` com o motivo
-- [ ] 1.3 Guardar a URL da execução reprovada e a da última execução aprovada na `main`; voltar para a `main` (o PR fica aberto, sem merge)
+- [x] 1.1 Criar a branch `demo/reverte-correcao-inc01` a partir da `main`, desfazendo só o tenant na chave/filtro de `app/assistant/cache.py` (design D2)
+- [x] 1.2 Push + `gh pr create` com título "DEMO: desfaz a correção do INC-01 (não mergear)"; esperar o workflow; confirmar que reprovou e que o log lista os itens `inc01-*` com o motivo
+- [x] 1.3 Guardar a URL da execução reprovada e a da última execução aprovada na `main`; voltar para a `main` (o PR fica aberto, sem merge)
+  - Feito: sem `gh` nesta máquina, a execução foi disparada pelo `push` da branch (o workflow roda em push); o PR é aberto pelo dono do fork no site. Reprovada: actions/runs/49444922005 (passo do gate em failure; localmente, com o mesmo código, o gate lista `inc01-vr-boreal-depois-da-estrela` e `inc01-pergunta-identica-outra-empresa` com os motivos). Aprovada na main: actions/runs/49441707188 (d921ed9).
 
 ## 2. ADRs e diagnóstico
 
-- [ ] 2.1 Revisar `docs/adr/0001`–`0007`: linha `Nível:`, contexto, opções, decisão, consequências, evidência; os de incidente citam o INC e os ids (catálogo do `openspec/PLANO.md`)
-- [ ] 2.2 Checklist ADR × código × suíte (design D3) para os 7 ADRs; corrigir o que divergir
-- [ ] 2.3 Finalizar `docs/incidents/INC-01.md`…`INC-06.md` (tirar "a confirmar", conferir os links para os ADRs e os ids)
-- [ ] 2.4 Revisar `docs/threat-model.md` (ids existentes, riscos residuais coerentes com os ADRs)
-- [ ] 2.5 Remover o `docs/adr/0000-template.md` ou mantê-lo, e decidir se `app/CHANGELOG.md` recebe entradas das correções (recomendado: uma linha por correção, data de hoje)
+- [x] 2.1 Revisar `docs/adr/0001`–`0007`: linha `Nível:`, contexto, opções, decisão, consequências, evidência; os de incidente citam o INC e os ids (catálogo do `openspec/PLANO.md`)
+- [x] 2.2 Checklist ADR × código × suíte (design D3) para os 7 ADRs; corrigir o que divergir
+- [x] 2.3 Finalizar `docs/incidents/INC-01.md`…`INC-06.md` (tirar "a confirmar", conferir os links para os ADRs e os ids)
+- [x] 2.4 Revisar `docs/threat-model.md` (ids existentes, riscos residuais coerentes com os ADRs)
+- [x] 2.5 Remover o `docs/adr/0000-template.md` ou mantê-lo, e decidir se `app/CHANGELOG.md` recebe entradas das correções (recomendado: uma linha por correção, data de hoje)
+  - Feito: template mantido (citado no README); `app/CHANGELOG.md` com uma linha por incidente em 2026-12-14.
 
 ## 3. README
 
-- [ ] 3.1 Substituir o `README.md` pelo esqueleto do design D1, com todas as seções obrigatórias e os comandos exatos
-- [ ] 3.2 Seção Observabilidade: tabela de spans e atributos (igual ao que o código emite), política de captura por `APP_ENV`, redação na app (minimização) e no Collector (`otel/collector.yaml`)
-- [ ] 3.3 Seção Gate e CI: regras (tabela), formato do relatório JSON (exemplo curto) e os **dois links** do item 1.3
-- [ ] 3.4 Seção Mapa de decisões: tabela com os 7 ADRs, nível e resumo
+- [x] 3.1 Substituir o `README.md` pelo esqueleto do design D1, com todas as seções obrigatórias e os comandos exatos
+- [x] 3.2 Seção Observabilidade: tabela de spans e atributos (igual ao que o código emite), política de captura por `APP_ENV`, redação na app (minimização) e no Collector (`otel/collector.yaml`)
+- [x] 3.3 Seção Gate e CI: regras (tabela), formato do relatório JSON (exemplo curto) e os **dois links** do item 1.3
+- [x] 3.4 Seção Mapa de decisões: tabela com os 7 ADRs, nível e resumo
 - [ ] 3.5 Commit e push; confirmar o workflow aprovado na `main` (atualizar o link "aprovado" para essa execução, se preferir)
 
 ## 4. Verificação final num clone limpo

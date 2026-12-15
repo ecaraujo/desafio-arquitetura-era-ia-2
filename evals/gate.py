@@ -49,9 +49,9 @@ def load_report(path: Path, what: str) -> dict:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise GateError(f"não consegui ler a {what} {path}: {exc}") from None
+        raise GateError(f"não consegui ler {what} {path}: {exc}") from None
     if not isinstance(data, dict) or not isinstance(data.get("items"), list):
-        raise GateError(f"a {what} {path} não tem a lista items")
+        raise GateError(f"{what} {path} não tem a lista items")
     for item in data["items"]:
         if not isinstance(item, dict) or "id" not in item or item.get("status") not in ("PASS", "FAIL", "ERROR"):
             raise GateError(f"a {what} {path} tem um item inválido: {item!r:.120}")
@@ -130,9 +130,9 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
-        baseline = load_report(args.baseline, "baseline")
+        baseline = load_report(args.baseline, "a baseline")
         if args.report:
-            current, report_path = load_report(args.report, "relatório"), args.report
+            current, report_path = load_report(args.report, "o relatório"), args.report
         else:
             print("gate: rodando a suíte (python evals/run.py) ...", flush=True)
             current = runner.run_suite()
