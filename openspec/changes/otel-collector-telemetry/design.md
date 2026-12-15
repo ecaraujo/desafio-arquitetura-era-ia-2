@@ -81,3 +81,10 @@ Mapeamento do usage: `prompt_tokens` → input, `completion_tokens` → output, 
 ## Open Questions
 
 - Nenhuma bloqueante.
+
+## Notas de implementação
+
+- Versão fixada: `otel/opentelemetry-collector-contrib:0.167.0` (a estável mais recente em 2026-12-14). Nela o alias de exportador `otlp` está descontinuado (usa-se `otlp_grpc/jaeger`) e o processador `batch` também (removido do pipeline; a aplicação já agrupa os spans no `BatchSpanProcessor` de 1 s). A sintaxe `context:` + `statements:` do `transform` foi validada sem avisos.
+- Regex de salário rotulado ajustada para `(?i)(sal[aá]rio\s*:\s*)(R\$\s*)?[0-9][0-9.,]*` → grupo 1 + `[REDIGIDO]`: em development as mensagens vão serializadas em JSON (quebras de linha viram `\n` literal) e o `[^\n]+` do design apagaria o resto da mensagem.
+- Nomes dos spans GenAI seguem a convenção `{operação} {modelo}`: `chat gpt-fake-large` e `embeddings text-embedding-fake` (no lugar de `embedding`). Mensagens no formato das semantic conventions (`role` + `parts`).
+- Atributo extra `app.prompt.employee_sensitive_fields` (bool) no `prompt.build`, para o suporte saber se CPF/salário entraram no contexto sem ver o dado.
