@@ -1,0 +1,22 @@
+schema: spec-driven
+
+context: |
+  Projeto: desafio do MBA "Arquitetura na Era da IA" (Full Cycle) — "Do incidente à arquitetura confiável:
+  IA em produção num assistente de RH" (Vereda RH). Enunciado completo em openspec/ENUNCIADO.md.
+  Stack: Python 3.12 + FastAPI (app/assistant), Postgres 17 + pgvector, Docker Compose v2, OpenTelemetry,
+  Jaeger, OpenTelemetry Collector (otel/opentelemetry-collector-contrib), GitHub Actions.
+  Sem framework de IA: chamadas HTTP diretas ao provider-fake via app/assistant/llm.py.
+  Idioma de docs, ADRs, README e mensagens: português do Brasil.
+  Diretórios PROIBIDOS de alterar: provider-fake/, hr-fake/, edge/, incidents/, app/knowledge_base/.
+  Itens originais de evals/golden.jsonl não podem ser alterados nem removidos.
+  Contrato do assistente (rotas /ask, /admin/documents, /health; campos answer/sources/origin;
+  origin ∈ {exact_cache, semantic_cache, model}) é mantido.
+  Os dois caches (exato e semântico) continuam existindo; o modelo continua recebendo data e hora atuais.
+  Avaliadores são código determinístico, sem chave paga nem serviço externo.
+  Plano geral e ordem das mudanças: openspec/PLANO.md.
+
+rules:
+  tasks:
+    - Cada task deve ser verificável por um comando (curl pela borda, /admin/calls, API do Jaeger, suíte ou gate).
+    - Rodar a suíte inteira após cada correção, não só o item do incidente.
+    - Nunca editar os diretórios proibidos.

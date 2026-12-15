@@ -1,0 +1,4 @@
+# Força LF no working tree em qualquer sistema (inclusive Windows com core.autocrlf=true).
+# Os arquivos de app/knowledge_base/ e incidents/ são copiados para dentro dos containers;
+# com CRLF, knowledge.parse_markdown() não reconhece o front matter e a base indexada muda.
+* text=auto eol=lf
