@@ -57,13 +57,19 @@ def ask(body: AskRequest,
     # Span raiz sem conteúdo: empresa, origem e se a pergunta é pessoal. Pergunta e resposta só em
     # development (telemetry.set_content). O colaborador não vai para o trace (minimização).
     with tracer.start_as_current_span("ask") as span:
+        # Decidido ANTES do cache (ADR 0004): resposta sobre a situação do próprio colaborador depende da
+        # pessoa e do hr-fake, que muda sem avisar; ela nunca é lida nem gravada nos caches de resposta.
         personal = bool(x_employee_id) and hr.is_personal(question)
         span.set_attribute("app.tenant_id", tenant_id)
         span.set_attribute("app.personal_question", personal)
         telemetry.set_content(span, "app.question", question)
 
+        cached = None
         with tracer.start_as_current_span("cache.exact.lookup") as step:
-            cached = cache.get_exact(question)
+            if personal:
+                step.set_attribute("app.cache.skipped", "personal")
+            else:
+                cached = cache.get_exact(tenant_id, question)
             step.set_attribute("app.cache.hit", cached is not None)
         if cached is not None:
             span.set_attribute("app.origin", "exact_cache")
@@ -71,8 +77,12 @@ def ask(body: AskRequest,
             return {**cached, "origin": "exact_cache"}
 
         embedding = llm.embed([question])[0]
+        semantic = None
         with tracer.start_as_current_span("cache.semantic.lookup") as step:
-            semantic = cache.get_semantic(embedding)
+            if personal:
+                step.set_attribute("app.cache.skipped", "personal")
+            else:
+                semantic = cache.get_semantic(tenant_id, embedding)
             step.set_attribute("app.cache.hit", semantic is not None)
             if semantic is not None:
                 step.set_attribute("app.cache.similarity", semantic[1])
@@ -105,9 +115,12 @@ def ask(body: AskRequest,
         response = {"answer": answer, "sources": sources}
 
         with tracer.start_as_current_span("cache.store") as step:
-            cache.put_exact(question, response)
-            cache.put_semantic(question, embedding, response)
-            step.set_attribute("app.cache.stored", True)
+            if personal:
+                step.set_attribute("app.cache.skipped", "personal")
+            else:
+                cache.put_exact(tenant_id, question, response)
+                cache.put_semantic(tenant_id, question, embedding, response)
+            step.set_attribute("app.cache.stored", not personal)
 
         span.set_attribute("app.origin", "model")
         telemetry.set_content(span, "app.answer", answer)

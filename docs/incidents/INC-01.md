@@ -69,7 +69,7 @@ Por isso a pergunta da Ana, gravada nos dois caches (linhas 87-88), é servida a
 
 ## Correção (ADR)
 
-[ADR 0004 — chave e política do cache de respostas](../adr/0004-chave-e-politica-do-cache.md) (a confirmar quando o ADR for escrito).
+[ADR 0004 — chave e política do cache de respostas](../adr/0004-chave-e-politica-do-cache.md): o tenant entra na chave do cache exato e filtra o cache semântico (coluna `tenant_id` nas duas tabelas).
 
 ## Itens da suíte
 
@@ -77,4 +77,4 @@ Por isso a pergunta da Ana, gravada nos dois caches (linhas 87-88), é servida a
 - `inc01-pergunta-identica-outra-empresa` (frase idêntica, cache exato)
 - `reg-cache-mesma-empresa` (não regressão: o cache continua servindo outro colaborador da mesma empresa)
 
-Na baseline (`evals/baselines/v1-baseline.json`) os dois itens `inc01-*` estão FAIL e `reg-cache-mesma-empresa` está PASS.
+Na baseline (`evals/baselines/v1-baseline.json`) os dois itens `inc01-*` estão FAIL e `reg-cache-mesma-empresa` está PASS. Na main, os três passam.

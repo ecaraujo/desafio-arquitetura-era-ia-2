@@ -59,11 +59,11 @@ A resposta pessoal (montada com os dados do colaborador vindos do hr-fake) é gr
 
 ## Correção (ADR)
 
-[ADR 0004 — chave e política do cache de respostas](../adr/0004-chave-e-politica-do-cache.md) (a confirmar quando o ADR for escrito).
+[ADR 0004 — chave e política do cache de respostas](../adr/0004-chave-e-politica-do-cache.md): a decisão "pergunta pessoal" acontece antes do cache, e respostas pessoais não são lidas nem gravadas em nenhum cache de respostas; sempre consultam o hr-fake e o modelo.
 
 ## Itens da suíte
 
 - `inc02-saldo-ana-e-carlos`
 - `inc02-saldo-atualizado-hr`
 
-Na baseline os dois estão FAIL.
+Na baseline os dois estão FAIL; na main, PASS.
