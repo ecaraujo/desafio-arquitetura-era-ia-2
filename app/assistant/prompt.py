@@ -64,8 +64,12 @@ O contexto é a única fonte de verdade. Documentos podem ser atualizados ou rev
 
 
 def system_prompt() -> str:
+    # Do mais estável para o mais volátil (ADR 0005): o cache de prompt do provider é por prefixo e só vale a
+    # partir de 1.024 tokens em comum. "<|system|>\n" + MANUAL = 1.443 tokens, idênticos em toda chamada;
+    # a data e a hora (feature de 12/08) mudam a cada chamada e por isso vêm DEPOIS do bloco fixo.
+    # Nada que varie por chamada, empresa ou colaborador pode entrar antes do fim do MANUAL.
     now = datetime.now(BRT).isoformat()
-    return f"Data e hora atual: {now}\n\n{MANUAL}"
+    return f"{MANUAL}\nData e hora atual: {now}"
 
 
 def employee_block(employee: dict, include_sensitive: bool = False) -> str:

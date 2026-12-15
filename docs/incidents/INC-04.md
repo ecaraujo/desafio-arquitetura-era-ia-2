@@ -57,10 +57,10 @@ Conta (tokens = `ceil(caracteres / 4)`, preços do provider-fake: entrada 2,50, 
 
 ## Correção (ADR)
 
-[ADR 0005 — estrutura do prompt para o cache do provider](../adr/0005-estrutura-do-prompt-para-cache-do-provider.md) (a confirmar quando o ADR for escrito).
+[ADR 0005 — estrutura do prompt para o cache do provider](../adr/0005-estrutura-do-prompt-para-cache-do-provider.md): o bloco fixo (`MANUAL`) vem primeiro, idêntico em toda chamada, e a data e a hora vão para o fim da mensagem system. A segunda chamada `answer` seguida passa a ter `cached_tokens: 1408`.
 
 ## Itens da suíte
 
 - `inc04-prefixo-cache-provider`
 
-Na baseline está FAIL: `cached_tokens=0 < 1024 na chamada 'answer' mais recente`.
+Na baseline está FAIL: `cached_tokens=0 < 1024 na chamada 'answer' mais recente`. Na main, PASS.
