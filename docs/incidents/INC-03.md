@@ -83,7 +83,7 @@ Um documento alterado é tratado corretamente (os trechos dele são apagados e r
 
 ## Correção (ADR)
 
-[ADR 0006 — invalidação de derivados](../adr/0006-invalidacao-de-derivados.md) (a confirmar quando o ADR for escrito).
+[ADR 0006 — invalidação de derivados](../adr/0006-invalidacao-de-derivados.md): a reindexação vira uma reconciliação do índice com os documentos atuais (apaga trechos órfãos e troca os de documentos alterados, numa transação), e publicar ou remover um documento que muda a base invalida os caches de resposta daquela empresa.
 
 ## Itens da suíte
 
@@ -91,4 +91,4 @@ Um documento alterado é tratado corretamente (os trechos dele são apagados e r
 - `inc03-revogado-pergunta-nova` (trechos órfãos no índice)
 - `inc03-documento-alterado` (versão nova não chega à pergunta já feita)
 
-Na baseline os três estão FAIL. Cada item restaura o documento original pela borda no `teardown`.
+Na baseline os três estão FAIL; na main, PASS. Cada item restaura o documento original pela borda no `teardown`.

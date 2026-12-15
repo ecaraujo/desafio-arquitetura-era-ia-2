@@ -140,8 +140,12 @@ def publish_document(body: DocumentRequest,
                      x_role: str | None = Header(default=None)):
     tenant_id = require_tenant(x_tenant_id)
     require_hr(x_role)
-    knowledge.upsert_document(tenant_id, body.doc_id, body.title, body.content)
-    return {"doc_id": body.doc_id, "reindex": knowledge.reindex(tenant_id)}
+    with telemetry.tracer.start_as_current_span("documents.publish") as span:
+        span.set_attribute("app.tenant_id", tenant_id)
+        span.set_attribute("app.doc_id", body.doc_id)
+        knowledge.upsert_document(tenant_id, body.doc_id, body.title, body.content)
+        summary = _sync(span, tenant_id)
+    return {"doc_id": body.doc_id, "reindex": summary}
 
 
 @app.delete("/admin/documents/{doc_id}")
@@ -150,6 +154,23 @@ def revoke_document(doc_id: str,
                     x_role: str | None = Header(default=None)):
     tenant_id = require_tenant(x_tenant_id)
     require_hr(x_role)
-    if not knowledge.delete_document(tenant_id, doc_id):
-        raise HTTPException(status_code=404, detail="documento não encontrado")
-    return {"doc_id": doc_id, "reindex": knowledge.reindex(tenant_id)}
+    with telemetry.tracer.start_as_current_span("documents.delete") as span:
+        span.set_attribute("app.tenant_id", tenant_id)
+        span.set_attribute("app.doc_id", doc_id)
+        if not knowledge.delete_document(tenant_id, doc_id):
+            raise HTTPException(status_code=404, detail="documento não encontrado")
+        summary = _sync(span, tenant_id)
+    return {"doc_id": doc_id, "reindex": summary}
+
+
+def _sync(span, tenant_id: str) -> dict:
+    """Reconcilia o índice e invalida as respostas guardadas da empresa quando a base mudou (ADR 0006)."""
+    summary = knowledge.sync(tenant_id)
+    invalidated = summary["cache_invalidated"]
+    span.set_attribute("app.reindex.indexed", summary["indexed"])
+    span.set_attribute("app.reindex.removed", summary["removed"])
+    span.set_attribute("app.cache.invalidated", invalidated is not None)
+    if invalidated is not None:
+        span.set_attribute("app.cache.invalidated_exact", invalidated["exact"])
+        span.set_attribute("app.cache.invalidated_semantic", invalidated["semantic"])
+    return summary
