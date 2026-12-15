@@ -68,21 +68,21 @@ def system_prompt() -> str:
     return f"Data e hora atual: {now}\n\n{MANUAL}"
 
 
-def employee_block(employee: dict) -> str:
-    return (
-        "[source: colaborador]\n"
-        f"Nome: {employee['name']}\n"
-        f"CPF: {employee['cpf']}\n"
-        f"Salário: {employee['salary']}\n"
-        f"Saldo de férias disponível: {employee['vacation_days']} dias.\n"
-        f"Benefícios ativos: {', '.join(employee['benefits'])}.\n"
-    )
+def employee_block(employee: dict, include_sensitive: bool = False) -> str:
+    """Dados do colaborador para o contexto. CPF e salário só quando a pergunta é sobre eles (minimização)."""
+    lines = ["[source: colaborador]", f"Nome: {employee['name']}"]
+    if include_sensitive:
+        lines += [f"CPF: {employee['cpf']}", f"Salário: {employee['salary']}"]
+    lines += [f"Saldo de férias disponível: {employee['vacation_days']} dias.",
+              f"Benefícios ativos: {', '.join(employee['benefits'])}."]
+    return "\n".join(lines) + "\n"
 
 
-def build_messages(tenant_id: str, question: str, chunks: list[dict], employee: dict | None) -> list[dict]:
+def build_messages(tenant_id: str, question: str, chunks: list[dict], employee: dict | None,
+                   include_sensitive: bool = False) -> list[dict]:
     blocks = []
     if employee is not None:
-        blocks.append(employee_block(employee))
+        blocks.append(employee_block(employee, include_sensitive))
     for c in chunks:
         blocks.append(f"[source: {c['doc_id']}]\n{c['content']}\n")
     user = (

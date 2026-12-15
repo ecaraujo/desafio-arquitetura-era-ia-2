@@ -1,0 +1,8 @@
+# Sobe a aplicação em development (mensagens enviadas ao modelo capturadas no trace, ADR 0003):
+#   docker compose -f compose.yaml -f compose.development.yaml up -d --wait app
+# Voltar para production:
+#   docker compose up -d --wait app
+services:
+  app:
+    environment:
+      APP_ENV: development

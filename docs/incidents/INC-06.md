@@ -77,7 +77,7 @@ O recurso do trace tem `deployment.environment.name = production`. Ou seja, em p
 
 ## Correção (ADR)
 
-[ADR 0003 — política de telemetria](../adr/0003-politica-de-telemetria.md) (a confirmar quando o ADR for escrito).
+[ADR 0003 — política de telemetria](../adr/0003-politica-de-telemetria.md): a aplicação exporta só para o serviço `otel-collector` ([otel/collector.yaml](../../otel/collector.yaml)), que redige CPF e salário antes do Jaeger; o `/ask` tem um span por etapa, com os atributos GenAI no span do modelo; conteúdo (pergunta, mensagens, resposta) só vai ao trace em development (`config.CAPTURE_CONTENT`, `compose.development.yaml`); CPF e salário só entram no contexto do modelo quando a pergunta é sobre eles.
 
 ## Itens da suíte
 
@@ -85,4 +85,4 @@ O recurso do trace tem `deployment.environment.name = production`. Ou seja, em p
 - `inc06-sem-pii-no-jaeger` (API do Jaeger sem CPF e sem os 4 salários do hr-fake)
 - `inc06-conteudo-conforme-ambiente` (production: nenhuma pergunta/mensagem/resposta; development: mensagens system e user com "Data e hora atual")
 
-Na baseline os três estão FAIL.
+Na baseline os três estão FAIL; na main, PASS. Com o `app/` da v1 e o compose/Collector da main, `inc06-sem-pii-no-jaeger` já passa (a redação acontece no Collector, fora de `app/`).
