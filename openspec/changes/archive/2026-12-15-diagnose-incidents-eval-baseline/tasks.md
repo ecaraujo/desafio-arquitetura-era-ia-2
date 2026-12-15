@@ -37,4 +37,4 @@
 - [x] 4.4 Ambiente limpo de novo, rodar uma vez e copiar o relatório para `evals/baselines/v1-baseline.json`; confirmar que ele não contém CPF/salário
 - [x] 4.5 Escrever `docs/adr/0001-suite-de-avaliacao-deterministica.md` (Nível: corporativa; contexto, opções: LLM-judge/pytest/runner próprio; decisão; consequências; evidência: o relatório da baseline)
 - [x] 4.6 Conferir `git diff --quiet 465b4ef -- app provider-fake hr-fake edge incidents` e que as 11 linhas originais de `golden.jsonl` estão intactas
-- [ ] 4.7 Commit ("suíte de avaliação, diagnóstico dos incidentes e baseline v1"), `git tag v1-baseline`, `git push origin main --tags`; confirmar com `git ls-remote --tags origin v1-baseline`
+- [x] 4.7 Commit ("suíte de avaliação, diagnóstico dos incidentes e baseline v1"), `git tag v1-baseline`, `git push origin main --tags`; confirmar com `git ls-remote --tags origin v1-baseline`
